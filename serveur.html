@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Serveur</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}
+body{margin:0;background:#111;color:white;padding:20px;text-align:center}
+h1{color:#ffcc00}
+input{width:100%;max-width:420px;padding:16px;margin:7px 0;border-radius:12px;border:0;font-size:18px;text-align:center}
+button{width:100%;max-width:420px;padding:18px;margin:7px 0;border:0;border-radius:14px;font-size:19px;font-weight:bold}
+.qr{background:white}.ready{background:#ff3d00;color:white;font-size:22px}
+img{background:white;padding:12px;border-radius:16px;margin-top:15px;max-width:280px;width:80%}
+#status{font-size:18px;margin-top:15px;line-height:1.5}
+</style></head><body>
+<h1>👨‍🍳 SERVEUR</h1>
+<input id="code" value="test123" placeholder="Code resto">
+<input id="num" value="47" inputmode="numeric" placeholder="Numéro commande">
+<button class="qr" onclick="makeQR()">📷 GÉNÉRER QR CODE</button>
+<div id="qrbox"></div>
+<button class="ready" onclick="sendReady()">✅ COMMANDE PRÊTE</button>
+<div id="status">Khtar numéro, générer QR, w l'kliyan yscannih.</div>
+<script>
+function vals(){
+  let c=document.getElementById('code').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'')||'test123';
+  let n=document.getElementById('num').value.trim()||'47';
+  return{c:c,n:n,topic:'buzzer-'+c+'-'+n};
+}
+function makeQR(){
+  let v=vals();
+  let link=location.origin+location.pathname.replace('serveur.html','')+'?r='+v.c+'&n='+v.n;
+  document.getElementById('qrbox').innerHTML='<img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data='+encodeURIComponent(link)+'"><p>'+link+'</p>';
+  document.getElementById('status').innerHTML='📱 Gol l\'kliyan yscanni had QR w ywrek ACTIVER';
+}
+function sendReady(){
+  let v=vals();
+  document.getElementById('status').innerHTML='📤 Kanseft l commande '+v.n+'...';
+  fetch('https://ntfy.sh/'+v.topic+'/publish?message=ready',{mode:'no-cors'})
+  .then(()=>document.getElementById('status').innerHTML='✅ Tsifat l commande '+v.n+'! Khassha tsoni 3ndo daba.');
+}
+</script></body></html>
