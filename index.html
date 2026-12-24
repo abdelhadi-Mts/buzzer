@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Commande dyalek</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}
+body{margin:0;background:#111;color:white;padding:25px;text-align:center}
+.num{font-size:110px;font-weight:bold;color:#ffcc00;line-height:1}
+button{width:100%;max-width:420px;padding:20px;border:0;border-radius:16px;background:#25D366;color:white;font-size:20px;font-weight:bold;margin-top:25px}
+#status{font-size:21px;line-height:1.6;margin-top:25px}
+.big{font-size:80px}
+</style></head><body>
+<p>COMMANDE DYALEK</p>
+<div class="num" id="num">--</div>
+<button id="btn" onclick="start()">🔔 ACTIVER W TSENA</button>
+<div id="status">Wrek 3la l'bouton bach n9dro nsoniw lik mli twjed.</div>
+<script>
+let p=new URLSearchParams(location.search);
+let resto=(p.get('r')||'test123').toLowerCase().replace(/[^a-z0-9]/g,'');
+let num=p.get('n')||'47';
+document.getElementById('num').textContent=num;
+let topic='buzzer-'+resto+'-'+num,ctx,es;
+function beep(t){
+  if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state==='suspended')ctx.resume();
+  for(let i=0;i<t;i++){let o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=880;g.gain.value=.4;o.start(ctx.currentTime+i*.45);o.stop(ctx.currentTime+i*.45+.35);}
+  if(navigator.vibrate)navigator.vibrate([500,200,500,200,800]);
+}
+function start(){
+  beep(1);
+  document.getElementById('btn').style.display='none';
+  document.getElementById('status').innerHTML='⏳ Katwjed...<br>Khalli had l\'page m7lola.';
+  es=new EventSource('https://ntfy.sh/'+topic+'/sse');
+  es.addEventListener('message',function(e){
+    let d={};try{d=JSON.parse(e.data)}catch(x){}
+    if(d.event&&d.event!=='message')return;
+    document.body.style.background='#0a7a2e';
+    document.getElementById('status').innerHTML='<div class="big">🔔</div><b>WJDAT!</b><br>Aji khod commande '+num;
+    beep(5);
+  });
+}
+</script></body></html>
