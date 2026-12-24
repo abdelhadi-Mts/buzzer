@@ -1,40 +1,46 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Serveur</title>
+<title>Commande dyalek</title>
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <style>
 *{box-sizing:border-box;font-family:Arial}
-body{margin:0;background:#111;color:white;padding:20px;text-align:center}
-h1{color:#ffcc00}
-input{width:100%;max-width:420px;padding:16px;margin:7px 0;border-radius:12px;border:0;font-size:18px;text-align:center}
-button{width:100%;max-width:420px;padding:18px;margin:7px 0;border:0;border-radius:14px;font-size:19px;font-weight:bold}
-.qr{background:white}.ready{background:#ff3d00;color:white;font-size:22px}
-img{background:white;padding:12px;border-radius:16px;margin-top:15px;max-width:280px;width:80%}
-#status{font-size:18px;margin-top:15px;line-height:1.5}
+body{margin:0;background:#111;color:white;padding:25px;text-align:center}
+.num{font-size:110px;font-weight:bold;color:#ffcc00;line-height:1}
+button{width:100%;max-width:420px;padding:20px;border:0;border-radius:16px;background:#25D366;color:white;font-size:20px;font-weight:bold;margin-top:25px}
+#status{font-size:21px;line-height:1.6;margin-top:25px}.big{font-size:80px}
 </style></head><body>
-<h1>👨‍🍳 SERVEUR</h1>
-<input id="code" value="test123" placeholder="Code resto">
-<input id="num" value="47" inputmode="numeric" placeholder="Numéro commande">
-<button class="qr" onclick="makeQR()">📷 GÉNÉRER QR CODE</button>
-<div id="qrbox"></div>
-<button class="ready" onclick="sendReady()">✅ COMMANDE PRÊTE</button>
-<div id="status">Khtar numéro, générer QR, w l'kliyan yscannih.</div>
+<p>COMMANDE DYALEK</p><div class="num" id="num">--</div>
+<button id="btn" onclick="start()">🔔 ACTIVER W TSENA</button>
+<div id="status">Wrek 3la l'bouton bach nsoniw lik mli twjed.</div>
 <script>
-function vals(){
-  let c=document.getElementById('code').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'')||'test123';
-  let n=document.getElementById('num').value.trim()||'47';
-  return{c:c,n:n,topic:'buzzer-'+c+'-'+n};
+let p=new URLSearchParams(location.search);
+let resto=(p.get('r')||'test123').toLowerCase().replace(/[^a-z0-9]/g,'');
+let num=p.get('n')||'47';
+document.getElementById('num').textContent=num;
+let topic='buzzer/'+resto+'/'+num,ctx;
+function beep(t){
+ if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+ if(ctx.state==='suspended')ctx.resume();
+ for(let i=0;i<t;i++){let o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=880;g.gain.value=.4;o.start(ctx.currentTime+i*.45);o.stop(ctx.currentTime+i*.45+.35);}
+ if(navigator.vibrate)navigator.vibrate([500,200,500,200,800]);
 }
-function makeQR(){
-  let v=vals();
-  let link=location.origin+location.pathname.replace('serveur.html','')+'?r='+v.c+'&n='+v.n;
-  document.getElementById('qrbox').innerHTML='<img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data='+encodeURIComponent(link)+'"><p>'+link+'</p>';
-  document.getElementById('status').innerHTML='📱 Gol l\'kliyan yscanni had QR w ywrek ACTIVER';
-}
-function sendReady(){
-  let v=vals();
-  document.getElementById('status').innerHTML='📤 Kanseft l commande '+v.n+'...';
-  fetch('https://ntfy.sh/'+v.topic+'/publish?message=ready',{mode:'no-cors'})
-  .then(()=>document.getElementById('status').innerHTML='✅ Tsifat l commande '+v.n+'! Khassha tsoni 3ndo daba.');
+function start(){
+ beep(1);
+ document.getElementById('btn').style.display='none';
+ document.getElementById('status').innerHTML='⏳ Katwjed...<br>Khalli l\'page m7lola.';
+ let client=mqtt.connect('wss://broker.emqx.io:8084/mqtt');
+ client.on('connect',function(){
+   client.subscribe(topic);
+   document.getElementById('status').innerHTML='✅ Mconnecté<br>⏳ Katwjed, tsena...';
+ });
+ client.on('message',function(){
+   document.body.style.background='#0a7a2e';
+   document.getElementById('status').innerHTML='<div class="big">🔔</div><b>WJDAT!</b><br>Aji khod commande '+num;
+   beep(5);
+ });
+ client.on('error',function(){
+   document.getElementById('status').innerHTML='❌ Ma tconnectach, actualiser w 3awed';
+ });
 }
 </script></body></html>
