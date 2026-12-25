@@ -34,8 +34,9 @@ function makeQR(){
 function sendReady(){
   let v=vals();
   document.getElementById('status').innerHTML='📤 Kanseft l commande '+v.n+'...';
-  fetch('https://ntfy.sh/'+v.topic+'/publish?message=ready',{mode:'no-cors'})
-  .then(()=>document.getElementById('status').innerHTML='✅ Tsifat l commande '+v.n+'! Khassha tsoni 3ndo daba.');
+  fetch('https://ntfy.sh/'+v.topic,{method:'POST',body:'ready'})
+  .then(r=>document.getElementById('status').innerHTML=r.ok?'✅ Tsifat l commande '+v.n+'! Khassha tsoni 3ndo daba.':'❌ Erreur '+r.status)
+  .catch(()=>document.getElementById('status').innerHTML='❌ Ma tsifatsh, jereb tani');
 }
 </script>
 </body></html>
