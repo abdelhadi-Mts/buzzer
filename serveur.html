@@ -9,7 +9,7 @@ h1{color:#ffcc00}
 input{width:100%;max-width:420px;padding:16px;margin:7px 0;border-radius:12px;border:0;font-size:18px;text-align:center}
 button{width:100%;max-width:420px;padding:18px;margin:7px 0;border:0;border-radius:14px;font-size:19px;font-weight:bold}
 .qr{background:white}.ready{background:#ff3d00;color:white;font-size:22px}
-img{background:white;padding:12px;border-radius:16px;margin-top:15px;max-width:280px;width:80%}
+img.qrimg{background:white;padding:12px;border-radius:16px;margin-top:15px;max-width:280px;width:80%}
 #status{font-size:18px;margin-top:15px;line-height:1.5;word-break:break-all}
 </style></head><body>
 <h1>👨‍🍳 SERVEUR</h1>
@@ -28,15 +28,17 @@ function vals(){
 function makeQR(){
   let v=vals();
   let link=location.origin+location.pathname.replace('serveur.html','')+'?r='+v.c+'&n='+v.n;
-  document.getElementById('qrbox').innerHTML='<img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data='+encodeURIComponent(link)+'"><p>'+link+'</p>';
+  document.getElementById('qrbox').innerHTML='<img class="qrimg" src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data='+encodeURIComponent(link)+'"><p>'+link+'</p>';
   document.getElementById('status').innerHTML='📱 Gol l\'kliyan yscanni had QR w ywrek ACTIVER';
 }
 function sendReady(){
   let v=vals();
   document.getElementById('status').innerHTML='📤 Kanseft l commande '+v.n+'...';
-  fetch('https://ntfy.sh/'+v.topic,{method:'POST',body:'ready'})
-  .then(r=>document.getElementById('status').innerHTML=r.ok?'✅ Tsifat l commande '+v.n+'! Khassha tsoni 3ndo daba.':'❌ Erreur '+r.status)
-  .catch(()=>document.getElementById('status').innerHTML='❌ Ma tsifatsh, jereb tani');
+  let img=new Image();
+  img.onload=img.onerror=function(){
+    document.getElementById('status').innerHTML='✅ Tsifat l commande '+v.n+'! Chouf wach sonat 3ndo.';
+  };
+  img.src='https://ntfy.sh/'+v.topic+'/publish?message=ready&t='+Date.now();
 }
 </script>
 </body></html>
